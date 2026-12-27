@@ -1,0 +1,35 @@
+name: repairbot daily
+# bf repair man cron job: ponder and inquire, once a day.
+on:
+  schedule:
+    - cron: "17 13 * * *"   # daily 13:17 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: run tests
+        run: pip install pytest && python -m pytest -q
+      - name: scan logs and write report
+        id: scan
+        run: |
+          mkdir -p logs
+          gh run list --limit 20 --json conclusion,name,createdAt > logs/runs.txt || true
+          python repairbot.py logs examples/sample.log --out report.md || true
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: open an issue with the questions (only if trouble found)
+        if: hashFiles('report.md') != ''
+        run: |
+          if grep -q "kind(s) of trouble" report.md; then
+            gh issue create --title "repairbot daily: $(date -u +%F)" --body-file report.md || true
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
