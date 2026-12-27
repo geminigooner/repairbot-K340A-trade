@@ -1,0 +1,7 @@
+.env
+*.key
+__pycache__/
+.pytest_cache/
+report.md
+*.log
+!examples/sample.log
