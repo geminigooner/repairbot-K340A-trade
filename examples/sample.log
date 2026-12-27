@@ -1,0 +1,5 @@
+2026-12-27 job start
+HTTP 429 rate limit exceeded
+retrying immediately
+403 Resource not accessible by integration
+job failed exit code 1
